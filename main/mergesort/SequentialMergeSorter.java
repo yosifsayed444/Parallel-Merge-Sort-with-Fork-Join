@@ -76,6 +76,10 @@ public class SequentialMergeSorter implements Sorter {
             return;
         }
 
+        if (comparator == null) {
+            throw new IllegalArgumentException("Comparator cannot be null");
+        }
+
         mergeSort(data, 0, data.length - 1, comparator);
     }
 

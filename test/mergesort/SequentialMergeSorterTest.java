@@ -1,6 +1,7 @@
 package mergesort;
 
 import java.util.Arrays;
+import java.util.Random;
 
 public class SequentialMergeSorterTest {
 
@@ -8,17 +9,29 @@ public class SequentialMergeSorterTest {
 
         SequentialMergeSorter sorter = new SequentialMergeSorter();
 
-        System.out.println("===== Integer Test =====");
+        test(sorter, "Random", new int[] { 8, 3, 5, 2, 9, 1 });
 
-        int[] numbers = { 8, 3, 5, 2, 9, 1 };
+        test(sorter, "Sorted", new int[] { 1, 2, 3, 4, 5 });
 
-        System.out.println("Before: " + Arrays.toString(numbers));
+        test(sorter, "Reverse", new int[] { 5, 4, 3, 2, 1 });
 
-        sorter.sort(numbers);
+        test(sorter, "Duplicates", new int[] { 4, 2, 4, 1, 2, 1 });
 
-        System.out.println("After:  " + Arrays.toString(numbers));
+        test(sorter, "Empty", new int[] {});
 
-        System.out.println("\n===== Student Test =====");
+        test(sorter, "Single Element", new int[] { 10 });
+
+        sorter.sort((int[]) null);
+        System.out.println("[PASS] Null Array");
+
+        int[] largeArray = new int[100000];
+        Random random = new Random();
+
+        for (int i = 0; i < largeArray.length; i++) {
+            largeArray[i] = random.nextInt(100000);
+        }
+
+        test(sorter, "Large Array", largeArray);
 
         Student[] students = {
                 new Student("Youssef", 85),
@@ -27,18 +40,27 @@ public class SequentialMergeSorterTest {
                 new Student("Omar", 80)
         };
 
-        System.out.println("Before:");
+        sorter.sort(students,
+                (s1, s2) -> Double.compare(s1.gpa, s2.gpa));
+
+        System.out.println("\nStudents Sorted by GPA:");
 
         for (Student student : students) {
             System.out.println(student);
         }
+    }
 
-        sorter.sort(students, (s1, s2) -> Double.compare(s1.gpa, s2.gpa));
+    // Compare our result with Arrays.sort()
+    private static void test(SequentialMergeSorter sorter, String name, int[] data) {
+        int[] expected = data.clone();
 
-        System.out.println("\nAfter:");
+        Arrays.sort(expected);
+        sorter.sort(data);
 
-        for (Student student : students) {
-            System.out.println(student);
+        if (Arrays.equals(data, expected)) {
+            System.out.println("[PASS] " + name);
+        } else {
+            System.out.println("[FAIL] " + name);
         }
     }
 
@@ -54,7 +76,7 @@ public class SequentialMergeSorterTest {
 
         @Override
         public String toString() {
-            return name + " - GPA: " + gpa;
+            return name + " - " + gpa;
         }
     }
 }
