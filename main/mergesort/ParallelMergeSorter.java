@@ -14,12 +14,21 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
 
     @Override
     public void sort(int[] data) {
-        // TODO: Submit the parallel sorting task to the ForkJoinPool.
+        if (data == null || data.length <= 1) {
+            return;
+        }
+        pool.invoke(new ParallelMergeSortTask(data, 0, data.length - 1, threshold));
     }
 
     @Override
     public <T> void sort(T[] data, Comparator<? super T> comparator) {
-        // TODO: Submit comparator-based parallel sorting work.
+     if (data == null || data.length <= 1) {
+            return;
+        }
+        if (comparator == null) {
+            throw new IllegalArgumentException("Comparator cannot be null");
+        }
+        pool.invoke(new ComparatorMergeSortTask<>(data, 0, data.length - 1, threshold, comparator));
     }
 
     public int getThreshold() {
@@ -32,6 +41,6 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
 
     @Override
     public void close() {
-        // TODO: Shut down the pool when appropriate.
+        pool.shutdown();
     }
 }
