@@ -1,0 +1,142 @@
+package mergesort;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class SequentialMergeSorter implements Sorter {
+
+    @Override
+    public void sort(int[] data) {
+
+        if (data == null || data.length <= 1) {
+            return;
+        }
+
+        mergeSort(data, 0, data.length - 1);
+    }
+
+    private void mergeSort(int[] data, int left, int right) {
+
+        if (left >= right) {
+            return;
+        }
+
+        int middle = (left + right) / 2;
+
+        mergeSort(data, left, middle);
+
+        mergeSort(data, middle + 1, right);
+
+        merge(data, left, middle, right);
+    }
+
+    private void merge(int[] data, int left, int middle, int right) {
+
+        int[] temp = new int[right - left + 1];
+
+        int i = left;
+        int j = middle + 1;
+        int k = 0;
+
+        while (i <= middle && j <= right) {
+
+            if (data[i] <= data[j]) {
+                temp[k] = data[i];
+                i++;
+            } else {
+                temp[k] = data[j];
+                j++;
+            }
+
+            k++;
+        }
+
+        while (i <= middle) {
+            temp[k] = data[i];
+            i++;
+            k++;
+        }
+
+        while (j <= right) {
+            temp[k] = data[j];
+            j++;
+            k++;
+        }
+
+        for (int x = 0; x < temp.length; x++) {
+            data[left + x] = temp[x];
+        }
+    }
+
+    @Override
+    public <T> void sort(T[] data, Comparator<? super T> comparator) {
+
+        if (data == null || data.length <= 1) {
+            return;
+        }
+
+        if (comparator == null) {
+            throw new IllegalArgumentException("Comparator cannot be null");
+        }
+
+        mergeSort(data, 0, data.length - 1, comparator);
+    }
+
+    private <T> void mergeSort(
+            T[] data,
+            int left,
+            int right,
+            Comparator<? super T> comparator) {
+
+        if (left >= right) {
+            return;
+        }
+
+        int middle = (left + right) / 2;
+
+        mergeSort(data, left, middle, comparator);
+
+        mergeSort(data, middle + 1, right, comparator);
+
+        merge(data, left, middle, right, comparator);
+    }
+
+    private <T> void merge(
+            T[] data,
+            int left,
+            int middle,
+            int right,
+            Comparator<? super T> comparator) {
+
+        List<T> temp = new ArrayList<>();
+
+        int i = left;
+        int j = middle + 1;
+
+        while (i <= middle && j <= right) {
+
+            if (comparator.compare(data[i], data[j]) <= 0) {
+                temp.add(data[i]);
+                i++;
+            } else {
+                temp.add(data[j]);
+                j++;
+            }
+        }
+
+        while (i <= middle) {
+            temp.add(data[i]);
+            i++;
+        }
+
+        while (j <= right) {
+            temp.add(data[j]);
+            j++;
+        }
+
+        for (int x = 0; x < temp.size(); x++) {
+            data[left + x] = temp.get(x);
+        }
+    }
+}

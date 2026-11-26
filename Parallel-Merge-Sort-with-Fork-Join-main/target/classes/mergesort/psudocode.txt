@@ -1,0 +1,36 @@
+these 2 psudocodes from dr Mohamed Elsaid lec3 algo
+
+Algorithm MERGE(A, p, q, r)
+
+// Compute n1 and n2
+
+1.  n1 ← q - p + 1
+2.  n2 ← r - q
+3.  Create arrays L[1 ... n1 + 1] and R[1 ... n2 + 1]
+
+4.  FOR i ← 1 TO n1
+5.       DO L[i] ← A[p + i - 1]
+
+6.  FOR j ← 1 TO n2
+7.       DO R[j] ← A[q + j]
+
+8.  L[n1 + 1] ← ∞
+9.  R[n2 + 1] ← ∞
+
+
+
+Algorithm Merge-Sort(A, p, r):
+
+    if p < r then
+        q ← ⌊(p + r) / 2⌋
+
+        Merge-Sort(A, p, q)
+        Merge-Sort(A, q + 1, r)
+
+        Merge(A, p, q, r)
+
+
+# Complexity Analysis
+
+- Time Complexity: O(n log n)
+- Space Complexity: O(n)
