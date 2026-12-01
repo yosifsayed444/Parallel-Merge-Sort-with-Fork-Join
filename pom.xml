@@ -22,7 +22,21 @@
     <build>
         <sourceDirectory>main</sourceDirectory>
         <testSourceDirectory>test</testSourceDirectory>
+        <finalName>Parallel-Merge-Sort</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <outputDirectory>${project.basedir}/dist</outputDirectory>
+                    <archive>
+                        <manifest>
+                            <mainClass>mergesort.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
