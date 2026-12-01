@@ -4,7 +4,20 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import mergesort.gui.SortEvent;
+import mergesort.gui.SortEventRecorder;
+
 public class SequentialMergeSorter implements Sorter {
+
+    private final SortEventRecorder recorder;
+
+    public SequentialMergeSorter() {
+        this(null);
+    }
+
+    public SequentialMergeSorter(SortEventRecorder recorder) {
+        this.recorder = recorder;
+    }
 
     @Override
     public void sort(int[] data) {
@@ -24,11 +37,21 @@ public class SequentialMergeSorter implements Sorter {
 
         int middle = (left + right) / 2;
 
+        if (recorder != null) {
+            recorder.record(
+                    new SortEvent("SPLIT", left, middle, right, data));
+        }
+
         mergeSort(data, left, middle);
 
         mergeSort(data, middle + 1, right);
 
         merge(data, left, middle, right);
+
+        if (recorder != null) {
+            recorder.record(
+                    new SortEvent("MERGE", left, middle, right, data));
+        }
     }
 
     private void merge(int[] data, int left, int middle, int right) {
