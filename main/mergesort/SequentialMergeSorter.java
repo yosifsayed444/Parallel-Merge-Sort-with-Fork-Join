@@ -5,18 +5,18 @@ import java.util.Comparator;
 import java.util.List;
 
 import mergesort.gui.SortEvent;
-import mergesort.gui.SortEventRecorder;
+import mergesort.gui.SortEventQueue;
 
 public class SequentialMergeSorter implements Sorter {
 
-    private final SortEventRecorder recorder;
+    private final SortEventQueue sortEventQueue;
 
     public SequentialMergeSorter() {
         this(null);
     }
 
-    public SequentialMergeSorter(SortEventRecorder recorder) {
-        this.recorder = recorder;
+    public SequentialMergeSorter(SortEventQueue sortEventQueue) {
+        this.sortEventQueue = sortEventQueue;
     }
 
     @Override
@@ -37,9 +37,9 @@ public class SequentialMergeSorter implements Sorter {
 
         int middle = (left + right) / 2;
 
-        if (recorder != null) {
-            recorder.record(
-                    new SortEvent("SPLIT", left, middle, right, data));
+        if (sortEventQueue != null) {
+            sortEventQueue.record(
+                    SortEvent.split(left, middle, right));
         }
 
         mergeSort(data, left, middle);
@@ -48,9 +48,9 @@ public class SequentialMergeSorter implements Sorter {
 
         merge(data, left, middle, right);
 
-        if (recorder != null) {
-            recorder.record(
-                    new SortEvent("MERGE", left, middle, right, data));
+        if (sortEventQueue != null) {
+            sortEventQueue.record(
+                    SortEvent.merge(left, middle, right, data));
         }
     }
 
@@ -100,7 +100,8 @@ public class SequentialMergeSorter implements Sorter {
         }
 
         if (comparator == null) {
-            throw new IllegalArgumentException("Comparator cannot be null");
+            throw new IllegalArgumentException(
+                    "Comparator cannot be null");
         }
 
         mergeSort(data, 0, data.length - 1, comparator);
