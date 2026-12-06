@@ -1,24 +1,32 @@
-
 package mergesort;
 
 import java.util.Comparator;
 import java.util.concurrent.ForkJoinPool;
 
-import mergesort.gui.SortEventRecorder;
+import mergesort.gui.SortEventQueue;
+import mergesort.gui.WorkerEventQueue;
 
 public class ParallelMergeSorter implements Sorter, AutoCloseable {
 
     private final int threshold;
     private final ForkJoinPool pool;
-    private final SortEventRecorder recorder;
+
+    private final SortEventQueue sortEventQueue;
+    private final WorkerEventQueue workerEventQueue;
 
     public ParallelMergeSorter(int threshold) {
-        this(threshold, null);
+        this(threshold, null, null);
     }
 
-    public ParallelMergeSorter(int threshold, SortEventRecorder recorder) {
+    public ParallelMergeSorter(
+            int threshold,
+            SortEventQueue sortEventQueue,
+            WorkerEventQueue workerEventQueue) {
+
         this.threshold = threshold;
-        this.recorder = recorder;
+        this.sortEventQueue = sortEventQueue;
+        this.workerEventQueue = workerEventQueue;
+
         this.pool = new ForkJoinPool();
     }
 
@@ -31,18 +39,25 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
 
         pool.invoke(
                 new ParallelMergeSortTask(
-                        data, 0, data.length - 1, threshold, recorder));
+                        data,
+                        0,
+                        data.length - 1,
+                        threshold,
+                        sortEventQueue,
+                        workerEventQueue));
     }
 
     @Override
-    public <T> void sort(T[] data, Comparator<? super T> comparator) {
+    public <T> void sort(
+            T[] data, Comparator<? super T> comparator) {
 
         if (data == null || data.length <= 1) {
             return;
         }
 
         if (comparator == null) {
-            throw new IllegalArgumentException("Comparator cannot be null");
+            throw new IllegalArgumentException(
+                    "Comparator cannot be null");
         }
 
         pool.invoke(
