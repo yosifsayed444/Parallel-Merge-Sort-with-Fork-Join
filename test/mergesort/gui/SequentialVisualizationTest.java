@@ -3,53 +3,71 @@ package mergesort.gui;
 import mergesort.SequentialMergeSorter;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequentialVisualizationTest {
 
-    @Test
-    void testSequentialSortRecording() {
+        @Test
+        void testSequentialSortPublishesEvents() {
 
-        int[] numbers = { 8, 3, 5, 1 };
+                int[] numbers = { 8, 3, 5, 1 };
 
-        SortEventRecorder recorder = new SortEventRecorder();
+                VisualizationEventQueue visualizationEventQueue = new VisualizationEventQueue();
 
-        SequentialMergeSorter sorter = new SequentialMergeSorter(recorder);
+                SortEventQueue eventQueue = new SortEventQueue(visualizationEventQueue);
 
-        sorter.sort(numbers);
+                SequentialMergeSorter sorter = new SequentialMergeSorter(eventQueue);
 
-        // Check that sorting still works.
-        assertArrayEquals(
-                new int[] { 1, 3, 5, 8 },
-                numbers);
+                sorter.sort(numbers);
 
-        // Check the recorded events.
-        List<SortEvent> events = recorder.getEvents();
+                assertArrayEquals(
+                                new int[] { 1, 3, 5, 8 },
+                                numbers);
 
-        assertEquals(6, events.size());
+                List<SortEvent> events = new ArrayList<>();
 
-        long splitCount = events.stream()
-                .filter(event -> event.getType().equals("SPLIT"))
-                .count();
+                VisualizationEvent visualizationEvent;
 
-        long mergeCount = events.stream()
-                .filter(event -> event.getType().equals("MERGE"))
-                .count();
+                while ((visualizationEvent = visualizationEventQueue.poll()) != null) {
 
-        assertEquals(3, splitCount);
-        assertEquals(3, mergeCount);
+                        assertTrue(visualizationEvent.isSortEvent());
 
-        // Check that snapshots preserve their original states.
-        assertArrayEquals(
-                new int[] { 8, 3, 5, 1 },
-                events.get(0).getArrayState());
+                        events.add(visualizationEvent.getSortEvent());
+                }
 
-        assertArrayEquals(
-                new int[] { 1, 3, 5, 8 },
-                events.get(events.size() - 1).getArrayState());
-    }
+                assertEquals(6, events.size());
+
+                long splitCount = events.stream()
+                                .filter(e -> e.getType().equals(SortEvent.SPLIT))
+                                .count();
+
+                long mergeCount = events.stream()
+                                .filter(e -> e.getType().equals(SortEvent.MERGE))
+                                .count();
+
+                assertEquals(3, splitCount);
+                assertEquals(3, mergeCount);
+
+                assertNull(events.get(0).getMergedValues());
+
+                assertArrayEquals(
+                                new int[] { 3, 8 },
+                                events.get(2).getMergedValues());
+
+                assertArrayEquals(
+                                new int[] { 1, 5 },
+                                events.get(4).getMergedValues());
+
+                assertArrayEquals(
+                                new int[] { 1, 3, 5, 8 },
+                                events.get(5).getMergedValues());
+
+                assertTrue(visualizationEventQueue.isEmpty());
+        }
 }
