@@ -14,7 +14,6 @@ public class ParallelMergeSortTask extends RecursiveAction {
     private final int left;
     private final int right;
     private final int threshold;
-
     private final SortEventQueue sortEventQueue;
     private final WorkerEventQueue workerEventQueue;
 
@@ -149,34 +148,6 @@ public class ParallelMergeSortTask extends RecursiveAction {
                     WorkerEvent.taskCompleted(left, right));
         }
     }
-
-//    private void merge(
-//            int[] values, int start, int middle, int end) {
-//
-//        int[] temp = new int[end - start + 1];
-//
-//        int i = start;
-//        int j = middle + 1;
-//        int k = 0;
-//
-//        while (i <= middle && j <= end) {
-//            if (values[i] <= values[j]) {
-//                temp[k++] = values[i++];
-//            } else {
-//                temp[k++] = values[j++];
-//            }
-//        }
-//
-//        while (i <= middle) {
-//            temp[k++] = values[i++];
-//        }
-//
-//        while (j <= end) {
-//            temp[k++] = values[j++];
-//        }
-//
-//        System.arraycopy(temp, 0, values, start, temp.length);
-//    }
     private void merge(
         int[] values, int start, int middle, int end) {
 

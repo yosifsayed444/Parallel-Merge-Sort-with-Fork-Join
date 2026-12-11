@@ -52,36 +52,6 @@ public class ComparatorMergeSortTask<T> extends RecursiveAction {
         sequentialSort(mid + 1, end);
         merge(start, mid, end);
     }
-
-//    @SuppressWarnings("unchecked")
-//    private void merge(int start, int middle, int end) {
-//        int size = end - start + 1;
-//        Object[] temp = new Object[size];
-//
-//        int i = start;
-//        int j = middle + 1;
-//        int k = 0;
-//
-//        while (i <= middle && j <= end) {
-//            if (comparator.compare(data[i], data[j]) <= 0) {
-//                temp[k++] = data[i++];
-//            } else {
-//                temp[k++] = data[j++];
-//            }
-//        }
-//
-//        while (i <= middle) {
-//            temp[k++] = data[i++];
-//        }
-//
-//        while (j <= end) {
-//            temp[k++] = data[j++];
-//        }
-//
-//        for (int idx = 0; idx < size; idx++) {
-//            data[start + idx] = (T) temp[idx];
-//        }
-//    }
     private void merge(int start, int middle, int end) {
     if (comparator.compare(data[middle], data[middle + 1]) <= 0) {
         return;
