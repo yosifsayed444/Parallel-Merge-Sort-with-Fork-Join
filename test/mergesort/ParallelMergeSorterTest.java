@@ -119,4 +119,36 @@ class ParallelMergeSorterTest {
     }
 
     private record Student(String name, double gpa) {}
+    
+    @Test
+    void rejectsInvalidThreshold() {
+         assertThrows(
+                IllegalArgumentException.class,
+                () -> new ParallelMergeSorter(0)
+    );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> new ParallelMergeSorter(-1)
+     );
+    }
+    @Test
+    void worksWithDifferentThresholds() {
+        int[] original = new Random(42)
+                .ints(20000, -10000, 10001)
+                .toArray();
+        int[] expected = original.clone();
+        Arrays.sort(expected);
+        int[] thresholds = {1, 100, 4096};
+
+        for (int threshold : thresholds) {
+            int[] actual = original.clone();
+
+            try (ParallelMergeSorter sorter =
+                        new ParallelMergeSorter(threshold)) {
+                sorter.sort(actual);
+            }
+            assertArrayEquals(expected, actual);
+        }
+    }
 }

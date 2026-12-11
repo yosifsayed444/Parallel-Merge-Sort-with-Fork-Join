@@ -18,17 +18,19 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
         this(threshold, null, null);
     }
 
-    public ParallelMergeSorter(
-            int threshold,
-            SortEventQueue sortEventQueue,
-            WorkerEventQueue workerEventQueue) {
+    public ParallelMergeSorter(int threshold,
+           SortEventQueue sortEventQueue,
+           WorkerEventQueue workerEventQueue) {
 
-        this.threshold = threshold;
-        this.sortEventQueue = sortEventQueue;
-        this.workerEventQueue = workerEventQueue;
+        if (threshold <= 0) {
+           throw new IllegalArgumentException("Threshold must be greater than zero");
+      }
 
-        this.pool = new ForkJoinPool();
-    }
+      this.threshold = threshold;
+      this.sortEventQueue = sortEventQueue;
+      this.workerEventQueue = workerEventQueue;
+      this.pool = new ForkJoinPool();
+}
 
     @Override
     public void sort(int[] data) {

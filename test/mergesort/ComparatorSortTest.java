@@ -1,7 +1,7 @@
 package mergesort;
 
 import org.junit.jupiter.api.Test;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Random;
@@ -75,4 +75,28 @@ class ComparatorSortTest {
     }
 
     private record Student(String name, double gpa) {}
+
+    @Test
+    void preservesStabilityForEqualKeys() {
+
+        Student[] students = {
+                new Student("First", 85.0),
+                new Student("Second", 70.0),
+                new Student("Third", 85.0),
+                new Student("Fourth", 90.0),
+                new Student("Fifth", 85.0)
+        };
+
+        Comparator<Student> byGpa =
+                Comparator.comparingDouble(Student::gpa);
+
+        try (ParallelMergeSorter sorter =
+                    new ParallelMergeSorter(THRESHOLD)) {
+            sorter.sort(students, byGpa);
+        }
+
+        assertEquals("First", students[1].name());
+        assertEquals("Third", students[2].name());
+        assertEquals("Fifth", students[3].name());
+    }
 }
