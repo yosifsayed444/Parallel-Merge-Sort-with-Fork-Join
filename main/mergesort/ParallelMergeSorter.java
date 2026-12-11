@@ -39,14 +39,17 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
             return;
         }
 
-        pool.invoke(
-                new ParallelMergeSortTask(
-                        data,
-                        0,
-                        data.length - 1,
-                        threshold,
-                        sortEventQueue,
-                        workerEventQueue));
+       int[] buffer = new int[data.length];
+
+pool.invoke(
+        new ParallelMergeSortTask(
+                data,
+                buffer,
+                0,
+                data.length - 1,
+                threshold,
+                sortEventQueue,
+                workerEventQueue));
     }
 
     @Override
@@ -62,9 +65,11 @@ public class ParallelMergeSorter implements Sorter, AutoCloseable {
                     "Comparator cannot be null");
         }
 
-        pool.invoke(
-                new ComparatorMergeSortTask<>(
-                        data, 0, data.length - 1, threshold, comparator));
+        Object[] buffer = new Object[data.length];
+
+pool.invoke(
+        new ComparatorMergeSortTask<>(
+                data, buffer, 0, data.length - 1, threshold, comparator));
     }
 
     public int getThreshold() {
