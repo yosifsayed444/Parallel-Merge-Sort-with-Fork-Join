@@ -1,15 +1,21 @@
-This repo for our pp project
+## Build and Run
 
-to run
+### Requirements
+- Java JDK 17 or later.
+- Apache Maven 3.8 or later.
+- 
+### 1. Build the Project
 
-javac -d out main/mergesort/\*.java test/mergesort/SequentialMergeSorterTest.java
-java -cp out mergesort.SequentialMergeSorterTest
-s
+Open a terminal in the project root directory and run:
 
-Final Version:
-to run the program just run the Main.java file 
-or 
-open the terminal in the project root folder and run:   java -cp target/classes mergesort.Main
+```bash
+mvn clean package
+```
 
-if you want to build the program, open the terminal in the project root folder and run:   mvn clean package
-it will create a dist folder in the root folder, inside it will be the built program 
+### 2. Run the Project
+
+After successful compilation, run:
+
+```bash
+java -jar target/parallel-merge-sort.jar
+```
