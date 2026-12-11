@@ -87,7 +87,7 @@ public class GUI extends JFrame {
         algorithmSelector = new JComboBox<>(algorithms);
 
         thresholdSpinner = new JSpinner(
-                new SpinnerNumberModel(1024, 1, 1000000, 1));
+                new SpinnerNumberModel(1024, null, 1000000, 1));
 
         controlPanel.add(algorithmSelector);
         controlPanel.add(new JLabel("Threshold:"));
@@ -175,7 +175,7 @@ public class GUI extends JFrame {
 
             String selectedAlgorithm = (String) algorithmSelector.getSelectedItem();
 
-            int threshold = (int) thresholdSpinner.getValue();
+            int threshold = getValidatedThreshold();
 
             setBusy(true);
 
@@ -248,7 +248,7 @@ public class GUI extends JFrame {
 
             String selectedAlgorithm = (String) algorithmSelector.getSelectedItem();
 
-            int threshold = (int) thresholdSpinner.getValue();
+            int threshold = getValidatedThreshold();
 
             activeVisualizationEventQueue = new VisualizationEventQueue();
 
@@ -483,7 +483,7 @@ public class GUI extends JFrame {
                     100, 1000, 10000, 100000, 1000000
             };
 
-            int threshold = (int) thresholdSpinner.getValue();
+            int threshold = getValidatedThreshold();
 
             setBusy(true);
 
@@ -706,5 +706,23 @@ public class GUI extends JFrame {
                 + "First 100: " + Arrays.toString(firstElements)
                 + "\n...\n"
                 + "Last 100: " + Arrays.toString(lastElements);
+    }
+
+    private int getValidatedThreshold() {
+        try {
+            thresholdSpinner.commitEdit();
+        } catch (java.text.ParseException e) {
+            throw new IllegalArgumentException(
+                    "Please enter a valid integer threshold.");
+        }
+
+        int threshold = (int) thresholdSpinner.getValue();
+
+        if (threshold <= 0) {
+            throw new IllegalArgumentException(
+                    "Threshold must be greater than zero.");
+        }
+
+        return threshold;
     }
 }
