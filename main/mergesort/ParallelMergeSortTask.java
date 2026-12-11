@@ -10,6 +10,7 @@ import mergesort.gui.WorkerEventQueue;
 public class ParallelMergeSortTask extends RecursiveAction {
 
     private final int[] data;
+    private final int[] buffer;
     private final int left;
     private final int right;
     private final int threshold;
@@ -20,11 +21,12 @@ public class ParallelMergeSortTask extends RecursiveAction {
     public ParallelMergeSortTask(
             int[] data, int left, int right, int threshold) {
 
-        this(data, left, right, threshold, null, null);
+        this(data, new int[data.length], left, right, threshold, null, null);
     }
 
     public ParallelMergeSortTask(
             int[] data,
+            int[] buffer,
             int left,
             int right,
             int threshold,
@@ -32,6 +34,7 @@ public class ParallelMergeSortTask extends RecursiveAction {
             WorkerEventQueue workerEventQueue) {
 
         this.data = data;
+        this.buffer=buffer;
         this.left = left;
         this.right = right;
         this.threshold = threshold;
@@ -80,11 +83,11 @@ public class ParallelMergeSortTask extends RecursiveAction {
         }
 
         ParallelMergeSortTask leftTask = new ParallelMergeSortTask(
-                data, left, middle, threshold,
+                data,buffer, left, middle, threshold,
                 sortEventQueue, workerEventQueue);
 
         ParallelMergeSortTask rightTask = new ParallelMergeSortTask(
-                data, middle + 1, right, threshold,
+                data,buffer, middle + 1, right, threshold,
                 sortEventQueue, workerEventQueue);
 
         invokeAll(leftTask, rightTask);
@@ -147,31 +150,60 @@ public class ParallelMergeSortTask extends RecursiveAction {
         }
     }
 
+//    private void merge(
+//            int[] values, int start, int middle, int end) {
+//
+//        int[] temp = new int[end - start + 1];
+//
+//        int i = start;
+//        int j = middle + 1;
+//        int k = 0;
+//
+//        while (i <= middle && j <= end) {
+//            if (values[i] <= values[j]) {
+//                temp[k++] = values[i++];
+//            } else {
+//                temp[k++] = values[j++];
+//            }
+//        }
+//
+//        while (i <= middle) {
+//            temp[k++] = values[i++];
+//        }
+//
+//        while (j <= end) {
+//            temp[k++] = values[j++];
+//        }
+//
+//        System.arraycopy(temp, 0, values, start, temp.length);
+//    }
     private void merge(
-            int[] values, int start, int middle, int end) {
+        int[] values, int start, int middle, int end) {
 
-        int[] temp = new int[end - start + 1];
-
-        int i = start;
-        int j = middle + 1;
-        int k = 0;
-
-        while (i <= middle && j <= end) {
-            if (values[i] <= values[j]) {
-                temp[k++] = values[i++];
-            } else {
-                temp[k++] = values[j++];
-            }
-        }
-
-        while (i <= middle) {
-            temp[k++] = values[i++];
-        }
-
-        while (j <= end) {
-            temp[k++] = values[j++];
-        }
-
-        System.arraycopy(temp, 0, values, start, temp.length);
+    if (values[middle] <= values[middle + 1]) {
+        return;
     }
+
+    int i = start;
+    int j = middle + 1;
+    int k = start;
+
+    while (i <= middle && j <= end) {
+        if (values[i] <= values[j]) {
+            buffer[k++] = values[i++];
+        } else {
+            buffer[k++] = values[j++];
+        }
+    }
+
+    while (i <= middle) {
+        buffer[k++] = values[i++];
+    }
+
+    while (j <= end) {
+        buffer[k++] = values[j++];
+    }
+
+    System.arraycopy(buffer, start, values, start, end - start + 1);
+}
 }
